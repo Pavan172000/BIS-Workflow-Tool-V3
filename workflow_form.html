@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>BIS Workflow Management – Workflow Form</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body data-page="workflow_form">
+  <header>
+    <h1>BIS Workflow Management</h1>
+    <nav>
+      <a class="nav-link" href="index.html" aria-label="Home"><span class="icon-home"></span></a>
+      <a class="nav-link" href="status_dashboard.html">Status Dashboard</a>
+      <a class="nav-link active" href="workflow_form.html">Workflow Form</a>
+      <a class="nav-link" href="completed.html">Completed Tasks</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Workflow Form</h2>
+    <form id="workflowForm" autocomplete="off">
+      <!-- Workflow Manager -->
+      <section id="workflowManagerSection" class="section-block workflow-manager" aria-labelledby="wm-title">
+        <h3 id="wm-title">Workflow Manager</h3>
+        <div class="row">
+          <div class="col-3">
+            <label for="id">Request ID</label>
+            <input type="text" id="id" name="id" placeholder="Auto on save" readonly />
+          </div>
+          <div class="col-6">
+            <label for="workflowName">Workflow Name</label>
+            <input type="text" id="workflowName" name="workflowName" required />
+          </div>
+          <div class="col-3">
+            <label for="clientEmail">Client Email</label>
+            <input type="email" id="clientEmail" name="clientEmail" />
+          </div>
+
+          <div class="col-3">
+            <label for="receivedDateTime">Received Date/Time</label>
+            <input type="datetime-local" id="receivedDateTime" name="receivedDateTime" required />
+          </div>
+          <div class="col-3">
+            <label for="deadline">Deadline</label>
+            <input type="datetime-local" id="deadline" name="deadline" required />
+          </div>
+          <div class="col-3">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option value="In progress">In progress</option>
+              <option value="Yet to Assign">Yet to Assign</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div class="col-3">
+            <label for="foa">FOA</label>
+            <select id="foa" name="foa"></select>
+          </div>
+
+          <div class="col-12">
+            <label for="requestDetails">Request Details</label>
+            <textarea id="requestDetails" name="requestDetails" placeholder="Describe the request..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Researcher -->
+      <section id="researcherSection" class="section-block researcher" aria-labelledby="res-title">
+        <h3 id="res-title">Researcher</h3>
+        <div class="row">
+          <div class="col-3">
+            <label for="researcher">Assigned Researcher</label>
+            <select id="researcher" name="researcher" required></select>
+          </div>
+          <div class="col-3">
+            <label for="noOfCompanies">No. of Companies</label>
+            <input type="number" id="noOfCompanies" name="noOfCompanies" min="0" placeholder="0" />
+          </div>
+          <div class="col-3">
+            <label for="complexity">Complexity</label>
+            <select id="complexity" name="complexity">
+              <option value="1">1 (Tier 1)</option>
+              <option value="2">2 (Tier 2)</option>
+              <option value="3">3 (Tier 3)</option>
+              <option value="Alerts">Alerts</option>
+              <option value="NRA">NRA</option>
+            </select>
+          </div>
+          <div class="col-3">
+            <label for="requestType">Request Type</label>
+            <select id="requestType" name="requestType"></select>
+          </div>
+
+          <div class="col-3">
+            <label for="timeStarted">Time Started</label>
+            <input type="datetime-local" id="timeStarted" name="timeStarted" />
+          </div>
+          <div class="col-3">
+            <label for="timeEnded">Time Ended</label>
+            <input type="datetime-local" id="timeEnded" name="timeEnded" />
+          </div>
+          <div class="col-3">
+            <label for="timeSpent">Time Spent</label>
+            <input type="text" id="timeSpent" name="timeSpent" placeholder="auto" readonly />
+          </div>
+        </div>
+
+        <h4>Sources & Pages</h4>
+        <div id="dbRows" class="db-rows"></div>
+        <button type="button" id="addDbRow" class="table-btn">Add Source</button>
+      </section>
+
+      <div class="actions">
+        <button class="primary" type="submit">Save</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="script.js?v=2.8.0" defer></script>
+
+  <!-- Minimal fallback in case main script fails (keeps core fields usable) -->
+  <script>
+    (function () {
+      function fallback() {
+        if (window.__BIS_READY__) return;
+
+        var researchers = ['New','Aishwarya','Aditya','Arun','Bijesh','Charan','Deepak','David','Hatim','Jayasurya','Megha','Mellissa','Pavan','Pratik','Priya','Subheesha','Sanjana','Shaneza','Udit','Vikas','Vaishnavi','Vivek'];
+        var rSel = document.getElementById('researcher');
+        if (rSel) {
+          rSel.innerHTML = researchers.map(n => `<option value="${n}">${n}</option>`).join('');
+          rSel.value = 'New';
+        }
+
+        var reqTypes = {
+          "1":["Biography","Broker Research","Company Information","Datasets","Economic Information","News Run + Article Search","Ratings","ESG Information","IBIS Report + Other Direct Report"],
+          "2":["Briefing Memo","Company Screening","Corporate Docs","Datasets","Economic Information","ESG information","InfoPack","News Run + Article Search","TravelBook"],
+          "3":["Industry Research","News Run (Industry)","Deals/Issues","Datasets","Company Profiles","ESG Information","Projects"],
+          "Alerts":["Alerts","Newsletters","Real Time"],
+          "NRA":["Meeting","Intranet Mngt","Evaluation","Training / Education","Workflow Mngt"]
+        };
+        function renderRT() {
+          var cx = document.getElementById('complexity');
+          var rt = document.getElementById('requestType');
+          if (!cx || !rt) return;
+          var opts = reqTypes[cx.value] || [];
+          rt.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+        }
+        var cx = document.getElementById('complexity');
+        if (cx) { cx.addEventListener('change', renderRT); renderRT(); }
+
+        var foaSel = document.getElementById('foa');
+        if (foaSel) { foaSel.innerHTML = '<option value="">-- Select FOA --</option><option value="Yes">Yes</option><option value="No">No</option>'; }
+
+        var DB = ['Beauhurst','Bloomberg','Broker','S&P',"Moody's",'Fitch','MSCI','Capital IQ','Orbis','FactSet','Factiva','Dealogic DCM','Dealogic Loans','Dealogic M&A','Dealogic MTN','Dealogic Strategy','Internet','IBISworld'];
+        var rows = document.getElementById('dbRows');
+        if (rows) {
+          function addRow(i) {
+            var r = document.createElement('div');
+            r.className = 'db-row';
+            r.innerHTML = `
+              <select id="database${i}" name="database${i}">
+                <option value="">-- Select database --</option>
+                ${DB.map(x => `<option value='${x}'>${x}</option>`).join('')}
+              </select>
+              <input type="number" id="pages${i}" name="pages${i}" placeholder="Pages" min="0"/>
+              <button type="button" class="remove table-btn">Remove</button>`;
+            r.querySelector('.remove').onclick = function(){ r.remove(); };
+            rows.appendChild(r);
+          }
+          addRow(1);
+          var addBtn = document.getElementById('addDbRow');
+          if (addBtn) addBtn.addEventListener('click', function () {
+            var i = rows.querySelectorAll('.db-row').length + 1;
+            addRow(i);
+          });
+        }
+      }
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(fallback, 600);
+      } else {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(fallback, 600));
+      }
+    })();
+  </script>
+</body>
+</html>
